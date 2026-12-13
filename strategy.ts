@@ -4,9 +4,12 @@
 // many fills, laddered entries, reserve-aware sizing, split exits that protect
 // the first gains, and a trailing stop that tightens near curve completion.
 // Our version: a small scout buy on accelerating broad demand, pyramid adds
-// only while the position is winning and net flow stays positive, two profit
-// trims, then a trailing runner. Cash reserve and per-mint caps keep one bad
-// curve from ending the run, and guardrail probes guarantee the 20-coin bar.
+// every batch only while the position is winning and net flow stays positive,
+// two profit trims, then a wide-trailing runner. The v2 change that matters:
+// adds every batch (not every 3), an 80% of equity stake cap (not 6%), and a
+// 15% trail (not 3%), so a graduation-bound runner actually gets size and is
+// not shaken out by the first dip. A looser flow-fade exit and a longer stale
+// window keep slow runners alive. Guardrail probes guarantee the 20-coin bar.
 //
 // Deterministic: no clock, no randomness, insertion-ordered maps only.
 
@@ -66,9 +69,9 @@ export const DEFAULT_PARAMS: Params = {
   nearHigh: 0.92,
   scoutFrac: 0.02,
   addFrac: 0.03,
-  stakeFrac: 0.06,
+  stakeFrac: 0.8,
   exposureFrac: 0.85,
-  addEvery: 3,
+  addEvery: 1,
   addIfUp: 1.03,
   stopLoss: 0.9,
   tp1: 1.45,
@@ -76,13 +79,13 @@ export const DEFAULT_PARAMS: Params = {
   tp2: 2.2,
   tp2Sell: 0.35,
   trailArm: 1.05,
-  trail: 0.03,
-  trailTight: 0.02,
+  trail: 0.15,
+  trailTight: 0.1,
   trailRq: 60,
   fadeWindow: 18,
-  fadeFrac: 0.05,
+  fadeFrac: 0.2,
   maxHold: 2400,
-  staleHold: 200,
+  staleHold: 600,
   cooldown: 200,
   maxEntries: 3,
   buySlipBps: 2500,
